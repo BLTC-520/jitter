@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UHI10 · Brian 的作战追踪表</title>
+<style>
+:root{
+  --bg:#0B0710; --panel:#150F1E; --panel2:#1C1428; --panel3:#241A33;
+  --ink:#F2EEF6; --ink-soft:#B7ADC6; --ink-faint:#6C6180;
+  --pink:#F0439B; --pink-dim:rgba(240,67,155,.14); --pink-line:rgba(240,67,155,.35);
+  --purple:#8B6EF5; --purple-dim:rgba(139,110,245,.15);
+  --red:#EF5A6F; --red-dim:rgba(239,90,111,.13);
+  --amber:#E8A63D; --amber-dim:rgba(232,166,61,.13);
+  --green:#3ED6A0; --green-dim:rgba(62,214,160,.13);
+  --rule:#2B2138;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;font-size:15.5px;}
+a{color:var(--pink);}
+::selection{background:var(--pink-dim);}
+
+/* ---------- layout shell ---------- */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh;}
+@media (max-width:900px){.shell{grid-template-columns:1fr;}}
+
+/* ---------- sidebar ---------- */
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--panel);border-right:1px solid var(--rule);padding:26px 18px;}
+@media (max-width:900px){.side{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--rule);}}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--pink);text-transform:uppercase;margin-bottom:4px;}
+.brand-sub{font-weight:800;font-size:19px;letter-spacing:-.01em;margin-bottom:22px;}
+.navlist{list-style:none;display:flex;flex-direction:column;gap:2px;}
+.navlist a{display:block;color:var(--ink-soft);text-decoration:none;font-size:13.5px;padding:8px 10px;border-radius:6px;border-left:2px solid transparent;}
+.navlist a:hover{background:var(--panel2);color:var(--ink);}
+.navlist a.active{background:var(--pink-dim);color:var(--pink);border-left-color:var(--pink);font-weight:600;}
+.side-foot{margin-top:28px;padding-top:16px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);line-height:1.9;}
+
+/* ---------- main ---------- */
+main{padding:40px 44px 120px;max-width:980px;}
+@media (max-width:640px){main{padding:28px 18px 90px;}}
+
+.hero{margin-bottom:44px;}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:10px;}
+h1{font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-.015em;line-height:1.2;margin-bottom:8px;}
+.hero-desc{color:var(--ink-soft);max-width:640px;font-size:15px;}
+
+/* countdown card — signature element */
+.countdown{margin-top:26px;background:linear-gradient(155deg,var(--panel3),var(--panel2));border:1px solid var(--rule);border-radius:14px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;}
+.cd-left{min-width:220px;}
+.cd-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--pink);text-transform:uppercase;margin-bottom:6px;}
+.cd-title{font-weight:700;font-size:16.5px;}
+.cd-sub{color:var(--ink-faint);font-size:12.5px;margin-top:3px;font-family:var(--mono);}
+.cd-nums{display:flex;gap:14px;}
+.cd-num{text-align:center;min-width:56px;}
+.cd-num .n{font-family:var(--mono);font-weight:800;font-size:26px;color:var(--pink);line-height:1;}
+.cd-num .l{font-family:var(--mono);font-size:9.5px;color:var(--ink-faint);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;}
+
+/* ---------- sections ---------- */
+section{padding:52px 0 4px;border-top:1px solid var(--rule);}
+section:first-of-type{border-top:none;}
+.sec-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink);margin-bottom:8px;}
+h2{font-size:clamp(20px,2.6vw,25px);font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+.sec-desc{color:var(--ink-soft);max-width:680px;margin-bottom:24px;font-size:14.5px;}
+h3{font-size:15.5px;font-weight:700;margin:26px 0 12px;color:var(--ink);}
+p{color:var(--ink-soft);max-width:720px;margin-bottom:12px;}
+code{font-family:var(--mono);font-size:.85em;background:var(--panel2);border:1px solid var(--rule);padding:1px 6px;border-radius:4px;color:var(--ink);}
+
+/* ---------- timeline ---------- */
+.timeline{display:flex;flex-direction:column;gap:0;margin:18px 0 8px;}
+.tl-item{display:grid;grid-template-columns:120px 20px 1fr;gap:14px;padding:14px 0;position:relative;}
+.tl-item:not(:last-child)::after{content:"";position:absolute;left:129px;top:38px;bottom:-14px;width:1.5px;background:var(--rule);}
+.tl-date{font-family:var(--mono);font-size:12px;color:var(--ink-faint);padding-top:2px;}
+.tl-dot{width:11px;height:11px;border-radius:50%;background:var(--panel);border:2px solid var(--pink);margin-top:3px;z-index:1;}
+.tl-item.done .tl-dot{background:var(--pink);}
+.tl-item.done .tl-date{color:var(--ink-faint);text-decoration:line-through;}
+.tl-body b{display:block;font-size:14.5px;margin-bottom:3px;}
+.tl-body span{color:var(--ink-soft);font-size:13px;}
+.tl-tag{display:inline-block;font-family:var(--mono);font-size:9.5px;padding:1.5px 7px;border-radius:20px;margin-left:8px;vertical-align:2px;letter-spacing:.04em;}
+.tl-tag.exact{background:var(--green-dim);color:var(--green);}
+.tl-tag.approx{background:var(--amber-dim);color:var(--amber);}
+
+/* ---------- checklist tiers ---------- */
+.tier{border-radius:12px;padding:18px 20px;margin-bottom:14px;border:1px solid var(--rule);}
+.tier.red{background:var(--red-dim);border-color:rgba(239,90,111,.3);}
+.tier.amber{background:var(--amber-dim);border-color:rgba(232,166,61,.3);}
+.tier.green{background:var(--green-dim);border-color:rgba(62,214,160,.3);}
+.tier-head{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:10px;}
+.tier.red .tier-head{color:var(--red);}
+.tier.amber .tier-head{color:var(--amber);}
+.tier.green .tier-head{color:var(--green);}
+.tier ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.tier li{font-size:13.8px;color:var(--ink);padding-left:18px;position:relative;}
+.tier li::before{content:"—";position:absolute;left:0;color:var(--ink-faint);}
+
+/* ---------- cards grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0 8px;}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:15px 16px;}
+.card .num{font-family:var(--mono);font-weight:800;color:var(--pink);font-size:12px;margin-bottom:6px;}
+.card b{display:block;font-size:14px;margin-bottom:5px;}
+.card p{font-size:12.8px;margin:0;color:var(--ink-soft);}
+.card .meta{margin-top:8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);}
+
+/* ---------- data table ---------- */
+table{width:100%;border-collapse:collapse;margin:14px 0 22px;font-size:13px;}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;color:var(--ink-soft);vertical-align:top;}
+td b{color:var(--ink);}
+tr:hover td{background:var(--panel2);}
+.bar-wrap{display:flex;align-items:center;gap:8px;}
+.bar-bg{flex:1;height:6px;background:var(--panel3);border-radius:3px;overflow:hidden;min-width:60px;}
+.bar-fill{height:100%;background:var(--pink);border-radius:3px;}
+.bar-fill.zero{background:var(--green);}
+
+/* ---------- decision box ---------- */
+.decision{border:1.5px solid var(--pink-line);background:var(--pink-dim);border-radius:12px;padding:20px 22px;margin:16px 0;}
+.decision-head{font-family:var(--mono);font-size:11px;color:var(--pink);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;font-weight:700;}
+.decision p{color:var(--ink);margin-bottom:8px;}
+.decision p:last-child{margin-bottom:0;}
+
+.reject{border:1px solid var(--rule);background:var(--panel2);border-radius:10px;padding:14px 18px;margin-bottom:10px;}
+.reject b{display:block;font-size:13.8px;margin-bottom:4px;}
+.reject span{font-size:13px;color:var(--ink-soft);}
+.reject .verdict{display:inline-block;font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:20px;background:var(--red-dim);color:var(--red);margin-left:8px;vertical-align:1px;}
+
+/* ---------- finding box ---------- */
+.finding{border-left:3px solid var(--red);background:var(--panel2);border-radius:0 10px 10px 0;padding:16px 20px;margin:14px 0;}
+.finding-sev{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:6px;}
+pre{font-family:var(--mono);font-size:12px;background:#0F0A17;border:1px solid var(--rule);border-radius:8px;padding:12px 15px;overflow-x:auto;margin:10px 0;color:#D8CFE8;}
+
+footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<nav class="side">
+  <div class="brand">UHI10 · FAIR FLOW FRONTIER</div>
+  <div class="brand-sub">作战追踪表</div>
+  <ul class="navlist" id="navlist">
+    <li><a href="#deadlines">① 关键日期</a></li>
+    <li><a href="#requirements">② 提交要求</a></li>
+    <li><a href="#strategy">③ 策略共识</a></li>
+    <li><a href="#landscape">④ 竞品与数据</a></li>
+    <li><a href="#ourplan">⑤ 我们的方案</a></li>
+    <li><a href="#findings">⑥ 技术发现</a></li>
+    <li><a href="#rewards">⑦ 完赛奖励</a></li>
+  </ul>
+  <div class="side-foot">
+    根据对话中上传的全部截图 + hook_directory.csv/md 原始数据整理<br>
+    最后更新基准日：2026-08-07
+  </div>
+</nav>
+
+<main>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Personal Tracker · 不是官方页面</div>
+    <h1>Brian 的 UHI10 作战追踪表</h1>
+    <p class="hero-desc">这份文件把这次对话里你贴过的每一张 Atrium 截图、每一份数据文件、每一个决定都归了档。打开这个文件不需要再翻聊天记录——倒计时会自动算出下一个该盯紧的节点。</p>
+
+    <div class="countdown" id="countdown">
+      <div class="cd-left">
+        <div class="cd-label">下一个节点</div>
+        <div class="cd-title" id="cd-title">加载中…</div>
+        <div class="cd-sub" id="cd-sub"></div>
+      </div>
+      <div class="cd-nums" id="cd-nums">
+        <div class="cd-num"><div class="n" id="d">–</div><div class="l">days</div></div>
+        <div class="cd-num"><div class="n" id="h">–</div><div class="l">hrs</div></div>
+        <div class="cd-num"><div class="n" id="m">–</div><div class="l">min</div></div>
+        <div class="cd-num"><div class="n" id="s">–</div><div class="l">sec</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ① 关键日期 ============ -->
+  <section id="deadlines">
+    <div class="sec-eyebrow">① Timeline</div>
+    <h2>关键日期</h2>
+    <p class="sec-desc">来自「Find your angle」「Two check-ins」两张截图。<span class="tl-tag exact">绿标</span>=官方给了精确到分钟的时间；<span class="tl-tag approx">黄标</span>=截图只给了日期，没给具体时刻，按当天 23:59 MYT 估算，建议自行跟表单/邮件核实。</p>
+    <div class="timeline" id="timeline">
+      <div class="tl-item" data-date="2026-08-17T23:59:00+08:00">
+        <div class="tl-date">8/17 (一)</div><div class="tl-dot"></div>
+        <div class="tl-body"><b>Idea Intake 提交<span class="tl-tag approx">约</span></b><span>通过 intake form 提交 Hookathon Project Idea；同时是 Hookathon 正式开始日。建议提前在 #hook-ideas 发帖找反馈。</span></div>
+      </div>
+      <div class="tl-item" data-date="2026-08-24T23:59:00+08:00">
+        <div class="tl-date">8/24 (一)</div><div class="tl-dot"></div>
+        <div class="tl-body"><b>Progress Update 1<span class="tl-tag approx">约</span></b><span>需要 Project ID（格式 HK-UHI10-####，来自提交确认邮件）。目标：核心机制本地跑通即可，不需要完整产品。</span></div>
+      </div>
+      <div class="tl-item" data-date="2026-08-31T23:59:00+08:00">
+        <div class="tl-date">8/31 (一)</div><div class="tl-dot"></div>
+        <div class="tl-body"><b>Progress Update 2 — 关键预警节点<span class="tl-tag approx">约</span></b><span>只需一个队友提交即可代表全队。⚠️ 这天如果测试网还没跑通，大概率 9/4 前也补不完——当天就要做取舍，别硬撑。</span></div>
+      </div>
+      <div class="tl-item" data-date="2026-09-04T14:59:00+08:00">
+        <div class="tl-date">9/4 (五) 下午 2:59</div><div class="tl-dot"></div>
+        <div class="tl-body"><b>最终提交截止<span class="tl-tag exact">精确</span></b><span>官方原文：Sept 3, 11:59pm PST（夏令时 PDT，UTC-7）。已换算成马来西亚时间 UTC+8（时差 15 小时）＝ 9/4 下午 2:59。通过 Final Hookathon Submission form 提交。</span></div>
+      </div>
+      <div class="tl-item" data-date="2026-09-11T23:59:00+08:00">
+        <div class="tl-date">9/11 (五)</div><div class="tl-dot"></div>
+        <div class="tl-body"><b>Demo Day<span class="tl-tag approx">约</span></b><span>具体时段待官方公布，留意 Discord/邮件通知。</span></div>
+      </div>
+    </div>
+    <p style="margin-top:10px;">📎 已生成对应的 <code>.ics</code> 日历文件（之前那条消息里），可直接导入手机日历，每个节点都带了提前提醒。</p>
+  </section>
+
+  <!-- ============ ② 提交要求 ============ -->
+  <section id="requirements">
+    <div class="sec-eyebrow">② Requirements</div>
+    <h2>提交要求清单</h2>
+    <p class="sec-desc">来自「What judges need in hand」「Five details that trip people up」「Cover these / Do not」三张截图，按后果严重程度分三档。</p>
+
+    <div class="tier red">
+      <div class="tier-head">🔴 硬性要求 — 错了可能直接失格</div>
+      <ul>
+        <li>Submission Type 必须选 <b>“Uniswap Hook Incubator (UHI)”</b></li>
+        <li>Cohort 字段填 <b>UHI10</b>（你是 current dev，不是校友——这条对你反而是最不容易填错的情况）</li>
+        <li>Partner integrations 只能勾<b>实际写了代码去接的</b>，想接但没做完的不算数</li>
+        <li>Demo video <b>≤5 分钟</b></li>
+        <li>Demo video <b>禁止使用 AI 配音</b>——必须自己出镜/配音，否则扣分且失去 Demo Day 资格</li>
+        <li>GitHub 链接必须是<b>公开仓库</b>，并指向正确分支</li>
+      </ul>
+    </div>
+
+    <div class="tier amber">
+      <div class="tier-head">🟡 内容要求 — 缺了扣分，不失格</div>
+      <ul>
+        <li>Demo video 需要覆盖三件事：<b>你在解决什么问题</b> / <b>hook 怎么运作</b> / <b>跟现有方案比较（如果相关）</b></li>
+        <li>视频托管平台不限：YouTube、Loom、Drive、Dropbox、Vimeo，或仓库里的链接都行，只要评委打得开</li>
+        <li>测试网部署<b>不是必需</b>——单元测试 <b>或</b> 一个能让评委动手点的基础前端，二选一即可</li>
+        <li>评委最终要拿到三样东西：GitHub 仓库 / demo 视频 / （测试用例 或 可交互前端）</li>
+      </ul>
+    </div>
+
+    <div class="tier green">
+      <div class="tier-head">🟢 流程与奖励信息</div>
+      <ul>
+        <li>团队人数最多 4 人，<b>单人参赛官方明确说可以</b></li>
+        <li>提交格式：<b>10-slide field guide</b></li>
+        <li>奖池 <b>$15,000+</b>，Uniswap Foundation + Atrium Academy 联合赞助，<b>按多个获奖项目分摊</b>（不是通吃）</li>
+        <li>个别 sponsor 有自己的额外评分标准，在 Sponsor Hooks 页面，想冲专属奖值得单独看</li>
+        <li>提交后项目会出现在 <code>hooks.atrium.academy</code> 目录里</li>
+        <li>提交后想改内容，email <code>team@atrium.academy</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ ③ 策略共识 ============ -->
+  <section id="strategy">
+    <div class="sec-eyebrow">③ Strategy</div>
+    <h2>策略共识（别自己反悔的部分）</h2>
+    <p class="sec-desc">来自「Three things to carry into your scoping session」+「Six directions touched, never nailed」两张截图，结合 hook_directory 原始数据核实过的结论。</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="num" style="color:var(--red);">AVOID</div>
+        <b>FHE 暗池 & LVR Auction</b>
+        <p>73 份 FHE/暗池提交，53 份 LVR-auction（19 份光 UHI9 一期）。已经卷到死，没有极锋利机制或 sponsor 差异化就别碰。</p>
+      </div>
+      <div class="card">
+        <div class="num" style="color:var(--green);">AIM FOR</div>
+        <b>真实 Partner 集成</b>
+        <p>660 份历史提交里，<b>零份</b>真正接了 Flashbots、CoW Protocol、Skip、Anoma——全部验证过，只有比较性修辞，没有真集成。</p>
+      </div>
+      <div class="card">
+        <div class="num" style="color:var(--pink);">WIN</div>
+        <b>Defense + Recapture 合体</b>
+        <p>纯防御（ordering protection）是盾，纯 auction 回收是再分配。两者合一才是最强 pitch，缺一不可。</p>
+      </div>
+    </div>
+
+    <h3>六个方向的真实空白程度</h3>
+    <table>
+      <thead><tr><th style="width:34%">方向</th><th style="width:18%">已尝试</th><th>空白程度</th></tr></thead>
+      <tbody>
+        <tr><td>Commit-Reveal / Delay Ordering</td><td>18×</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:90%"></div></div>饱和</div></td></tr>
+        <tr><td>CoW-Style Matching + AMM Fallback</td><td>17×（0 个真接 CoW/Flashbots）</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:70%"></div></div>逻辑饱和，<b>集成层空白</b></div></td></tr>
+        <tr><td>Batch-Clearing Settlement</td><td>~5×</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:45%"></div></div>半饱和</div></td></tr>
+        <tr><td>Retail vs. Whale Segmentation</td><td>1×（Tidehook）</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill zero" style="width:15%"></div></div>接近空白</div></td></tr>
+        <tr><td><b>Volatility-Scaled Delay Length</b></td><td>0–1×（AsyncSwapHook 固定版）</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill zero" style="width:5%"></div></div><b>几乎完全空白 ← 我们选这个</b></div></td></tr>
+        <tr><td>Cross-Venue (CEX/DEX) LVR Recapture</td><td>51×（几乎全是跨链，非真跨场所）</td><td><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:55%"></div></div>空白但易被误判进 AVOID</div></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Uniswap 官方给的五个方向原文</h3>
+    <div class="grid">
+      <div class="card"><div class="num">01</div><p>随机化 swap 顺序或延迟回调，中和三明治攻击</p></div>
+      <div class="card"><div class="num">02</div><p>时间加权执行窗口或概率性结算 hook</p></div>
+      <div class="card"><div class="num">03</div><p>手续费返利与订单流质量挂钩</p></div>
+      <div class="card"><div class="num">04</div><p>私有订单流（CoW、Flashbots Protect）与 Uniswap 的混合路由</p></div>
+      <div class="card"><div class="num">05</div><p>协议原生 MEV 拍卖，LP 分回被抽走的价值</p></div>
+    </div>
+  </section>
+
+  <!-- ============ ④ 竞品与数据 ============ -->
+  <section id="landscape">
+    <div class="sec-eyebrow">④ Landscape</div>
+    <h2>竞品与真实数据全景</h2>
+    <p class="sec-desc">来自 hook_directory.csv / hook_directory.md（666 条完整记录）实际统计，不是网页搜索的二手信息。</p>
+
+    <h3>五个 Hook Directory 里的先例</h3>
+    <div class="grid">
+      <div class="card"><b>LVR Auction Hook</b><p>am-AMM 拍卖机制，出价者付租金给 LP 换取当期套利权。UHI1 起就有真实参考实现。</p><div class="meta">UHI6</div></div>
+      <div class="card"><b>AsyncSwapHook</b><p>Uniswap 官方范例演化出的真实提交：swap 超过池子 1% 时随机延迟 24–84 秒。</p><div class="meta">UHI7 · 无外部集成</div></div>
+      <div class="card"><b>Glyph</b><p>共享声誉注册表，把 extractor 手续费提到 33 倍，溢价直接 donate 给 LP。真跑起来、有 live demo。</p><div class="meta">UHI8 · Reactive Network+Unichain+Brevis+Pyth</div></div>
+      <div class="card"><b>CoWSwap（内部克隆）</b><p>用 Brevis 做可验证层的仿 CoW 撮合，<b>不是</b>真正的 CoW Protocol 集成。</p><div class="meta">UHI2 · Brevis</div></div>
+      <div class="card"><b>Tidehook</b><p>Dutch auction 双市场路由，把巨鲸单跟散户单分开处理。</p><div class="meta">UHI8 · Reactive Network+Unichain</div></div>
+    </div>
+
+    <h3>高分 Demo 参照（六个里查到五个）</h3>
+    <div class="grid">
+      <div class="card"><b>VolVantage ⭐</b><p>动态调 fee 保护 LP 免受波动冲击，用 Unichain Flashblocks 做亚秒级反应。<b>跟我们方案打的是同一个问题，杠杆不同（fee vs 延迟）——直接可用的对比对象。</b></p><div class="meta">UHI8 · Uniswap Prize</div></div>
+      <div class="card"><b>ShadowBook Hook</b><p>FHE 暗池订单簿——正好是 AVOID 类别，依然拿到展示位，说明饱和赛道不是死刑，只是门槛更高。</p><div class="meta">UHI7</div></div>
+      <div class="card"><b>ParaDex</b><p>v4 hook 里做永续合约，Reactive Network 真实驱动清算/资金费结算。双 sponsor 奖（Unichain+Uniswap）。</p><div class="meta">UHI8</div></div>
+      <div class="card"><b>modl</b><p>模块化 hook 聚合器，多个逻辑模块挂在同一个 hook 地址下。</p><div class="meta">UHI7 · Fhenix+EigenLayer</div></div>
+      <div class="card"><b>MaybeSwap</b><p>"swap 太无聊了" —— 纯创意/游戏化差异化拿到 General Prize。</p><div class="meta">UHI8</div></div>
+      <div class="card" style="opacity:.55;"><b>Hookupasar / Addressing Gas Volatility in DeFi</b><p>两个在 666 条完整记录里搜不到——如实告知，没有编造。</p><div class="meta">未收录</div></div>
+    </div>
+
+    <h3>真实技术栈使用频率（660 份提交统计）</h3>
+    <table>
+      <thead><tr><th>Partner / 技术</th><th>使用次数</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Reactive Network</td><td>129</td><td><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div></td></tr>
+        <tr><td>EigenLayer</td><td>111–134</td><td><div class="bar-bg"><div class="bar-fill" style="width:88%"></div></div></td></tr>
+        <tr><td>Unichain</td><td>104–183</td><td><div class="bar-bg"><div class="bar-fill" style="width:82%"></div></div></td></tr>
+        <tr><td>Fhenix</td><td>59–65</td><td><div class="bar-bg"><div class="bar-fill" style="width:46%"></div></div></td></tr>
+        <tr><td>Chainlink</td><td>45–97</td><td><div class="bar-bg"><div class="bar-fill" style="width:40%"></div></div></td></tr>
+        <tr><td>Brevis</td><td>23–35</td><td><div class="bar-bg"><div class="bar-fill" style="width:20%"></div></div></td></tr>
+        <tr><td><b>Pyth</b>（我们的 stretch 选项）</td><td>~12</td><td><div class="bar-bg"><div class="bar-fill zero" style="width:10%"></div></div></td></tr>
+        <tr><td><b>Flashbots</b></td><td>4（全部是比较修辞，0 真集成）</td><td><div class="bar-bg"><div class="bar-fill zero" style="width:3%"></div></div></td></tr>
+        <tr><td><b>CoW Protocol（真）</b></td><td>2–3（全部是比较修辞，0 真集成）</td><td><div class="bar-bg"><div class="bar-fill zero" style="width:2%"></div></div></td></tr>
+        <tr><td>Anoma / Skip Protocol</td><td>0</td><td><div class="bar-bg"></div></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ ⑤ 我们的方案 ============ -->
+  <section id="ourplan">
+    <div class="sec-eyebrow">⑤ Our Plan</div>
+    <h2>我们的方案 & 被否掉的选项</h2>
+
+    <div class="decision">
+      <div class="decision-head">✓ 核心方案（已定）</div>
+      <p><b>波动率延迟 hook</b>：<code>beforeSwap</code> 读最近几个区块的 tick 变化，算滚动波动率，波动率越高 delay window 越长——纯读 pool 自身状态，零外部依赖。</p>
+      <p><b>Recapture</b>：被判定高风险的 swap 额外收一点 premium，<code>afterSwap</code> 里直接 <code>donate()</code> 给当前 in-range 的 LP。一套技术栈同时满足 defense + recapture。</p>
+      <p><b>Stretch（如果多出时间）</b>：把"读 tick 算波动率"换成接 <b>Pyth</b> 实时价格——真实被用过、没被过度使用的 oracle，一行调用，不需要维护 relayer。</p>
+      <p><b>时间预算</b>：单人、&lt;8h/周、3 周约 16–18 小时纯编码时间，因此 CoW Shed / Flashbots relayer 这类需要额外链下服务的方案<b>整个砍掉</b>。</p>
+    </div>
+
+    <h3>被否掉的两个项目（工程扎实，但主题不对）</h3>
+    <div class="reject">
+      <b>CLA-v1 / PriceHold<span class="verdict">不投 UHI10</span></b>
+      <span>Committed Liquidity Accounting——本质是给交易者做价格保险/对冲（类似 Wise 的"锁汇率 24 小时"），跟 swap 排序公平/MEV 防护是两件不同的事。验证方法论（mutation testing + 双 oracle + 脏值 fuzz）很有价值，已计划复用到波动率延迟 hook 的测试上。</span>
+    </div>
+    <div class="reject">
+      <b>Time-TokenAIzer<span class="verdict">不投 UHI10</span></b>
+      <span>时间/服务代币化交易所，TimePoolHook 做的是签名 quote 的准入门禁，跟 MEV 防护不相关。但在 review 时抓到一个真实漏洞（见下一节），这个发现可以写进 field guide 当引子。</span>
+    </div>
+
+    <h3>跟已有先例的差异化话术</h3>
+    <p>「不像 VolVantage 这类通过收费来劝退攻击者的方案，我们直接打破执行的原子性假设，让抢跑单来不及在同一区块完成」——同一个问题（LP 被 volatility 冲击），不同杠杆（fee vs 延迟），有真实对比对象，不是编的稻草人。</p>
+  </section>
+
+  <!-- ============ ⑥ 技术发现 ============ -->
+  <section id="findings">
+    <div class="sec-eyebrow">⑥ Findings</div>
+    <h2>Time-TokenAIzer Code Review 抓到的真实漏洞</h2>
+    <p class="sec-desc">Review <code>TimePoolHook.sol</code> + <code>BookingManager.sol</code> 时发现，跟 MEV/抢跑主题直接呼应，可以写进 field guide 当真实案例。</p>
+
+    <div class="finding">
+      <div class="finding-sev">🔴 高优先级 · Quote 抢跑 / 搅局漏洞</div>
+      <p>HookData.buyer 只检查非零地址，<b>从未校验提交交易的人就是 buyer 本人</b>：</p>
+      <pre>if (data.buyer == address(0)) revert MissingBuyer();
+// 缺失: if (data.buyer != <i>某种经过验证的最终用户地址</i>) revert ...</pre>
+      <p>后果：带 hookData 的交易进入 mempool 后，任何人能看到完整 <code>quoteId</code>/<code>signature</code>，原样复制、加高 gas 抢先提交，把 <code>consumedHookQuote[quoteId]</code> 标记为 true——真正买家的交易随后 revert 在 <code>QuoteAlreadyConsumed()</code>。纯粹的拒绝服务型抢跑，不需要获利动机。</p>
+      <p style="color:var(--ink-faint);font-size:12.5px;">对比：<code>BookingManager.bookWithCredits</code> 有 <code>if (quote.buyer != msg.sender)</code> 校验，但 <code>TimePoolHook._beforeSwap</code> 走的是完全独立的一套消费记录，两套本该一致的授权逻辑标准不统一。</p>
+    </div>
+
+    <div class="finding" style="border-left-color:var(--amber);">
+      <div class="finding-sev" style="color:var(--amber);">🟡 中优先级 · 两套消费记录不互锁</div>
+      <p><code>consumedHookQuote</code>（hook 侧）和 <code>usedQuotes</code>（BookingManager 侧）互不知情，没有原子性保证——存在 TOCTOU 窗口：swap 时检查库存够，真正下单前 slot 可能被别人订走。</p>
+    </div>
+  </section>
+
+  <!-- ============ ⑦ 完赛奖励 ============ -->
+  <section id="rewards">
+    <div class="sec-eyebrow">⑦ Rewards</div>
+    <h2>Ship it. Get graded. Get swag.</h2>
+    <p class="sec-desc">来自「Ship something. Get rewarded」截图——只要交了 capstone hook 就有，不需要获奖。</p>
+    <div class="grid">
+      <div class="card"><div class="num">01</div><b>Future Hookathons 权限</b><p>任何交了 capstone hook 的毕业生都能参加未来的 hookathon——先随便交一版，以后再回来精修。</p></div>
+      <div class="card"><div class="num">02</div><b>NFT Certificate</b><p>带项目名和完成日期的个性化证书。</p></div>
+      <div class="card"><div class="num">03</div><b>实体周边</b><p>卫衣或 T 恤，直接寄给你。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    Personal reference, compiled from Atrium Academy UHI10 hookathon slides + hook_directory.csv/md.<br>
+    非官方页面，具体信息以 Atrium 官方通知为准。
+  </footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  // ---- countdown: find next upcoming deadline dynamically ----
+  var items = Array.prototype.slice.call(document.querySelectorAll('.tl-item')).map(function(el){
+    return {el: el, date: new Date(el.getAttribute('data-date')), title: el.querySelector('b').textContent.replace(/(约|精确)$/,'').trim()};
+  });
+
+  function tick(){
+    var now = new Date();
+    var upcoming = null;
+    items.forEach(function(it){
+      if (it.date > now) {
+        it.el.classList.remove('done');
+        if (!upcoming || it.date < upcoming.date) upcoming = it;
+      } else {
+        it.el.classList.add('done');
+      }
+    });
+
+    if (!upcoming){
+      document.getElementById('cd-title').textContent = '全部节点已过 🎉';
+      document.getElementById('cd-sub').textContent = '去 hooks.atrium.academy 看看项目上线了没';
+      document.getElementById('cd-nums').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('cd-title').textContent = upcoming.title;
+    document.getElementById('cd-sub').textContent = upcoming.date.toLocaleString('zh-CN', {timeZone:'Asia/Kuala_Lumpur', dateStyle:'medium', timeStyle:'short'}) + ' (MYT)';
+
+    var diff = upcoming.date - now;
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor((diff % 86400000) / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('d').textContent = d;
+    document.getElementById('h').textContent = String(h).padStart(2,'0');
+    document.getElementById('m').textContent = String(m).padStart(2,'0');
+    document.getElementById('s').textContent = String(s).padStart(2,'0');
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ---- sidebar active-section highlight ----
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#navlist a'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var pos = window.scrollY + 120;
+    var activeIdx = 0;
+    sections.forEach(function(s, i){ if (s && s.offsetTop <= pos) activeIdx = i; });
+    navLinks.forEach(function(a, i){ a.classList.toggle('active', i === activeIdx); });
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

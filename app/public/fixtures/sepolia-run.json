@@ -1,0 +1,102 @@
+{
+  "provenance": {
+    "kind": "shaped-from-spec",
+    "source": "Jitter_PRD.md §5.5 operating point + SandwichComparison.t.sol test_D8_pnlCrossesZeroOnce (measured 2026-08-14) + JitterHook slot formula (ADR 0001)",
+    "recordedAt": "2026-08-14T00:00:00Z",
+    "note": "Not a recorded Sepolia run. Gate numbers match the closed forms. Attacker P&L columns are from test_D8_pnlCrossesZeroOnce (baseline +0.075, AsyncSwap +0.313, Jitter −0.016, token0+token1 wei at a 1:1 start). Per-block unwind rows stay the C2 shape. Replace this file with a Sepolia recording without changing the schema."
+  },
+  "chainId": 11155111,
+  "hook": null,
+  "entropy": null,
+  "commit": {
+    "id": "0x3c8a1f7e9b2d4a60e1c59f08d7a4b2e6c0d13a9f5e8b7412a6c3d0e9f1b25704",
+    "commitBlock": 8241103,
+    "commitTx": "0x91c0e4b7a55d2f18c3a9e0d14b6f72aa08d5c1e9b3470f6a2d8e1c5b0947a3e1",
+    "beneficiary": "0x52eF3d68BaB452a294342DC3e5f464d7f685B181",
+    "amountInWei": "80000000000000000000",
+    "zeroForOne": true,
+    "sqrtPriceCommit": "79228162514264337593543950336",
+    "targetBlock": 8241105,
+    "window": 8,
+    "grace": 200,
+    "bandBps": 45,
+    "premiumBps": 17,
+    "k": 2,
+    "status": "pending"
+  },
+  "gate": {
+    "sigmaBps": 7.25,
+    "efficiency": 0.18,
+    "deltaBps": 62,
+    "deltaMinBps": 39,
+    "feeBps": 5,
+    "warmed": true,
+    "blocksObserved": 48,
+    "epsMax": 0.4,
+    "sigmaMinBps": 1,
+    "kappa": 0.5,
+    "lambda": 1.0,
+    "z": 2.0
+  },
+  "refusals": [
+    {
+      "kind": "too-small",
+      "label": "not protected",
+      "detail": "Swap too small. delta = 22 bps is under delta_min = 39 bps. Delay would cost more than it saves.",
+      "sigmaBps": 7.25,
+      "efficiency": 0.18,
+      "deltaBps": 22
+    },
+    {
+      "kind": "trending",
+      "label": "not protected",
+      "detail": "Trending regime. Efficiency 0.71 is at or above eps_max 0.40. Delay would cost more than it saves.",
+      "sigmaBps": 7.25,
+      "efficiency": 0.71,
+      "deltaBps": 62
+    }
+  ],
+  "entropyTimeline": {
+    "readyBlock": 8241106,
+    "value": "0x8f3a2c91d0b47e65a1c8f2049d3e7b16a0c5d8e2f1947b3a6e0d1c9f2574a8b3",
+    "slot": 8241108
+  },
+  "settlement": {
+    "block": 8241108,
+    "tx": "0xb4d19e70c2a58f36e1d0a4c7b9f28e15a6c3d0f2e8471b9c5a0e3d6f1928c4a7",
+    "settler": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "fillBpsFromCommit": 11,
+    "amountOutWei": "79864000000000000000",
+    "premiumWei": "136000000000000000",
+    "lpShareWei": "108800000000000000",
+    "settlerShareWei": "27200000000000000",
+    "delayBlocks": 5,
+    "delaySeconds": 60,
+    "botPushBps": 47
+  },
+  "lp": {
+    "feeGrowth0Before": "0",
+    "feeGrowth0After": "1847000000000000000000000000000",
+    "feeGrowth1Before": "0",
+    "feeGrowth1After": "0",
+    "cumulativePremiumWei": "108800000000000000",
+    "swapsServed": 1
+  },
+  "adversary": {
+    "unit": "token0+token1 wei at 1:1 start, displayed in ether",
+    "baselinePnl": 0.0752,
+    "asyncPnl": 0.3130,
+    "jitterPnl": -0.0161,
+    "asyncValidAfter": 1723648199,
+    "hit": { "block": 8241108, "extract": 12.41 },
+    "misses": [
+      { "block": 8241106, "unwindCost": 6.14 },
+      { "block": 8241107, "unwindCost": 8.21 },
+      { "block": 8241109, "unwindCost": 7.03 },
+      { "block": 8241110, "unwindCost": 9.18 },
+      { "block": 8241111, "unwindCost": 6.87 },
+      { "block": 8241112, "unwindCost": 8.44 },
+      { "block": 8241113, "unwindCost": 8.33 }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+# Compiler files
+cache/
+out/
+
+# Commonly ignored directories
+.logs/
+.ignore/
+
+# Ignores development broadcast logs
+!/broadcast
+/broadcast/*/31337/
+/broadcast/**/dry-run/
+
+# Node
+node_modules/
+app/dist/
+app/node_modules/
+app/.verify/
+
+# Dotenv file
+.env
+.env.*
+!.env.example
+
+# Generated deployment addresses (reproduced by the scripts)
+deployments/*.json
+
+# Local agent / browser captures
+.playwright-mcp/
+*.bak

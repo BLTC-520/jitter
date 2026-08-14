@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --color-table: #d4dce3;
+  --color-panel: #e4eaf0;
+  --color-ink: #1b2329;
+  --color-mute: #5c6b75;
+  --color-rule: #9aa7b2;
+  --color-void: #0e1216;
+  --color-cadmium: #d85a2a;
+  --color-pass: #1f6b4a;
+  --color-loss: #8b2e1e;
+  --color-paper: #f2f5f7;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+  background: var(--color-table);
+  color: var(--color-ink);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" 1, "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-cadmium);
+  color: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.instrument {
+  display: grid;
+  gap: 1px;
+  background: var(--color-rule);
+}
+
+.panel {
+  background: var(--color-panel);
+  height: 100%;
+}
+
+.void {
+  background: var(--color-void);
+  color: var(--color-cadmium);
+}
+
+.tick {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
